@@ -8,6 +8,9 @@ from src.controllers.tamagotchi_controller import TamagotchiController
 from src.controllers.game_controller import GameController
 
 
+# email fix
+
+
 def main_menu():
     """
     Displays the main game menu
