@@ -1,0 +1,9 @@
+{
+    "name": "test",
+    "hunger": 50,
+    "energy": 100,
+    "mood": 50,
+    "cleanliness": 100,
+    "age": 0,
+    "alive": true
+}
