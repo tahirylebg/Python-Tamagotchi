@@ -1,9 +1,10 @@
 {
-    "name": "test",
-    "hunger": 50,
-    "energy": 100,
-    "mood": 50,
-    "cleanliness": 100,
-    "age": 0,
-    "alive": true
+    "name": "Tama",
+    "hunger": 54.617833333329564,
+    "energy": 21.518331743877255,
+    "mood": 99.94877777777786,
+    "cleanliness": 99.64703703703788,
+    "age": 0.467300190734881,
+    "alive": true,
+    "dernier_horodatage": 1782675607.622849
 }

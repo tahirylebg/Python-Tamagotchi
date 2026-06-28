@@ -2,6 +2,14 @@
 Tamagotchi Class - Data model for the virtual pet
 """
 
+import time
+
+from src.config.constants import Etape, Emotion
+
+# Âge (en tours OU en secondes réelles cumulées selon le mode) à partir duquel le pet évolue
+AGE_PASSAGE_ADO = 20
+AGE_PASSAGE_ADULTE = 60
+
 
 class Tamagotchi:
     """
@@ -23,6 +31,32 @@ class Tamagotchi:
         self.age = 0  # Number of turns played
         self.alive = True
 
+        # --- Champs utilisés par la version Pygame (front kawaii) ---
+        self.dernier_horodatage = time.time()  # Pour calculer la décroissance même hors-ligne
+        self.en_train_de_dormir = False
+
+    @property
+    def etape(self):
+        """Étape d'évolution du pet en fonction de son âge."""
+        if self.age >= AGE_PASSAGE_ADULTE:
+            return Etape.ADULTE
+        if self.age >= AGE_PASSAGE_ADO:
+            return Etape.ADO
+        return Etape.BEBE
+
+    @property
+    def emotion(self):
+        """Émotion dominante affichée sur le visage, déduite des jauges actuelles."""
+        if self.en_train_de_dormir:
+            return Emotion.ENDORMI
+        if self.hunger >= 70:
+            return Emotion.FAIM
+        if self.cleanliness <= 25:
+            return Emotion.SALE
+        if self.mood <= 25:
+            return Emotion.TRISTE
+        return Emotion.CONTENT
+
     def to_dict(self):
         """
         Converts the Tamagotchi to a dictionary for saving
@@ -37,7 +71,8 @@ class Tamagotchi:
             'mood': self.mood,
             'cleanliness': self.cleanliness,
             'age': self.age,
-            'alive': self.alive
+            'alive': self.alive,
+            'dernier_horodatage': self.dernier_horodatage,
         }
 
     @staticmethod
@@ -58,4 +93,5 @@ class Tamagotchi:
         tama.cleanliness = data['cleanliness']
         tama.age = data['age']
         tama.alive = data['alive']
+        tama.dernier_horodatage = data.get('dernier_horodatage', time.time())
         return tama

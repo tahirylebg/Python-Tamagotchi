@@ -1,127 +1,106 @@
-# 🐾 Virtual Tamagotchi
+# Pymagochi - Tamagotchi kawaii en Pygame-CE
 
-## 📋 Project Overview
+Tamagotchi virtuel avec un vrai front Pygame : pet animé, HUD, mini-jeu, sauvegarde
+basée sur le temps réel. Architecture MVC (models/controllers existants + views/systems
+ajoutés pour le rendu).
 
-Python Project - YNOV B2 - Console-based virtual pet simulation game (Tamagotchi-style).
-
-This game simulates a virtual pet with multiple life gauges that the player must manage to keep their Tamagotchi alive as long as possible.
-
-## 🎮 Game Rules
-
-### Tamagotchi Gauges
-
-Your Tamagotchi has 4 vital gauges:
-
-- **🍖 Hunger** (0-100): 0 = full, 100 = starving → GAME OVER
-- **⚡ Energy** (0-100): 0 = exhausted → GAME OVER
-- **😊 Mood** (0-100): 0 = depression → GAME OVER
-- **✨ Cleanliness** (0-100): 0 = too dirty → GAME OVER
-
-### Available Actions
-
-Each turn, you can perform one action:
-
-1. **🍖 Feed**: Reduces hunger by 30 points, but slightly decreases cleanliness
-2. **😴 Sleep**: Increases energy by 40 points, but increases hunger
-3. **🎮 Play**: Increases mood by 25 points, but consumes energy (15 points)
-4. **🛁 Clean**: Improves cleanliness by 50 points
-5. **💾 Save**: Saves your game
-6. **🚪 Quit**: Exits the game (with save option)
-
-### Automatic Evolution
-
-After each action, the gauges automatically evolve:
-- Hunger: +8 points
-- Energy: -5 points
-- Mood: -5 points
-- Cleanliness: -7 points
-
-### Win/Loss Conditions
-
-**Game Over**: The game ends if any gauge reaches a critical value:
-- Hunger ≥ 100
-- Energy ≤ 0
-- Mood ≤ 0
-- Cleanliness ≤ 0
-
-**Objective**: Keep your Tamagotchi alive as long as possible!
-
-## 🚀 How to Run the Program
-
-### Requirements
-
-- Python 3.7 or higher
-
-### Installation
-
-1. Clone the repository or download the files
-2. Navigate to the project folder
+## Lancer le projet
 
 ```bash
-cd Pymagochi
-```
-
-### Launch
-
-Simply run the main file:
-
-```bash
+pip install -r requirements.txt
 python main.py
 ```
 
-## 📁 Project Structure
+Au démarrage, la sauvegarde précédente (`savegame.json`) est chargée si elle existe,
+et la décroissance des jauges correspondant au temps réel écoulé hors-ligne est appliquée
+automatiquement. Fermer la fenêtre sauvegarde la partie.
+
+## Contrôles
+
+- **Boutons en bas d'écran** : Nourrir, Jouer, Dormir (bascule), Laver, Câliner, Mini-jeu
+- **Clic gauche sur le pet** : petit câlin/rebond
+- Dans le mini-jeu : déplacer la souris pour attraper les bonbons, `Échap` pour quitter
+
+## Structure du projet
 
 ```
 Pymagochi/
+├── main.py                          # Point d'entrée : charge la sauvegarde, lance la boucle Pygame
+├── requirements.txt
+├── test_tamagotchi.py               # Tests unitaires du modèle/contrôleur (logique pure, sans Pygame)
+├── savegame.json                    # Sauvegarde JSON (générée automatiquement)
 │
-├── main.py                          # Game entry point
-├── test_tamagotchi.py               # Automated tests
-├── README.md                         # Documentation
-├── savegame.json                     # Save file (created automatically)
+├── src/
+│   ├── config/
+│   │   ├── constants.py             # Résolution, FPS, enums (Etape, Emotion, TypeAction, NomScene)
+│   │   └── colors.py                # Palette pastel + accents kawaii
+│   │
+│   ├── models/
+│   │   └── tamagotchi.py            # Jauges, étape d'évolution, émotion, horodatage de décroissance
+│   │
+│   ├── controllers/
+│   │   ├── tamagotchi_controller.py # Actions (feed/sleep/play/clean/cuddle), decay temps réel, save/load
+│   │   └── game_controller.py       # Fenêtre Pygame, state machine, transitions, boucle dt
+│   │
+│   ├── views/
+│   │   ├── scenes/
+│   │   │   ├── main_scene.py        # Pet + HUD + boutons d'action
+│   │   │   └── minigame_scene.py    # Mini-jeu "attrape les bonbons"
+│   │   ├── widgets/
+│   │   │   ├── button.py            # États idle/hover/pressed/disabled
+│   │   │   ├── stat_bar.py          # Barres animées (lerp vers la valeur cible)
+│   │   │   ├── popup.py             # Notification bounce-in / fade-out
+│   │   │   └── transitions.py       # Fondu entre scènes
+│   │   ├── pet_view.py              # Dessin vectoriel du pet + micro-animations idle
+│   │   └── background_view.py       # Dégradé jour/nuit selon l'heure réelle
+│   │
+│   ├── systems/
+│   │   ├── state_machine.py         # Scene + MachineAEtats génériques
+│   │   ├── animator.py              # Easing, Tween, ValeurLissee (lerp)
+│   │   ├── particles.py             # Cœurs, étoiles/confettis
+│   │   └── sound_manager.py         # Lecture de sons, tolère l'absence d'assets
+│   │
+│   └── utils/
+│       └── shapes.py                # rounded_rect, blob, dégradé, cœur, étoile
 │
-└── src/
-    ├── __init__.py
-    │
-    ├── models/                       # Data classes
-    │   ├── __init__.py
-    │   └── tamagotchi.py            # Tamagotchi class
-    │
-    └── controllers/                  # Business logic and controllers
-        ├── __init__.py
-        ├── tamagotchi_controller.py # Tamagotchi actions controller
-        └── game_controller.py       # Game loop controller
+└── assets/
+    ├── fonts/                       # Vide : voir "Remplacer les placeholders"
+    ├── sprites/                     # Vide : tout est dessiné en code pour l'instant
+    └── sounds/                      # Vide : sound_manager fonctionne en silence sans fichiers
 ```
 
-## 🎯 Features
+## Remplacer les placeholders par de vrais assets
 
-✅ Gauge system with automatic evolution  
-✅ Interactive actions (feed, sleep, play, clean)  
-✅ Visual gauge display with colored bars  
-✅ Save/load system in JSON  
-✅ Automatic game over detection  
-✅ Clear and intuitive console interface  
-✅ Main menu with new game or load options  
+Tout le visuel actuel est dessiné en formes vectorielles (`src/utils/shapes.py`,
+`src/views/pet_view.py`) pour rester cohérent visuellement sans assets définitifs.
 
-## 💡 Gameplay Tips
+- **Police** : déposer une police ronde (ex. [Fredoka](https://fonts.google.com/specimen/Fredoka)
+  ou Baloo 2) sous `assets/fonts/Fredoka-Regular.ttf` (nom attendu dans
+  `src/config/constants.py::NOM_FICHIER_POLICE`), puis remplacer les appels
+  `pygame.font.SysFont(...)` par `pygame.font.Font(constants.NOM_FICHIER_POLICE, taille)`.
+- **Sprites** : déposer les images dans `assets/sprites/` puis remplacer le contenu de
+  `VuePet.dessiner()` (`src/views/pet_view.py`) par des `surface.blit(image, ...)`.
+- **Sons** : déposer les fichiers `.wav`/`.ogg` dans `assets/sounds/` avec les noms définis
+  dans `src/systems/sound_manager.py::NOMS_SONS` (`manger.wav`, `jouer.wav`, `caliner.wav`,
+  `erreur.wav`, `evolution.wav`) — ils seront chargés automatiquement, aucun code à changer.
 
-- Monitor **hunger** and **energy** as priorities
-- Play regularly to keep **mood** high
-- Don't forget to **clean** your Tamagotchi regularly
-- Save often to avoid losing your progress!
-- The **Sleep** action increases hunger, so plan to feed afterwards
-- The **Play** action consumes energy, don't do it too often without rest
+## Logique de jeu
 
-## 🛠️ Technologies Used
+- Les jauges décroissent en temps réel (`TamagotchiController.mettre_a_jour_temps_reel`),
+  jamais liées au framerate (delta-time à chaque frame).
+- `dernier_horodatage` est sauvegardé avec la partie : à la relance,
+  `appliquer_decroissance_hors_ligne()` rattrape le temps passé pendant que le jeu était fermé
+  (plafonné à 2h pour éviter une mort instantanée après une longue absence).
+- Le pet évolue automatiquement bébé → ado → adulte selon son âge (`src/models/tamagotchi.py`),
+  avec un popup + confettis à chaque évolution.
+- Le mini-jeu (bonbons qui tombent) convertit le score en points de bonheur au retour
+  à la scène principale.
 
-- Python 3
-- JSON (for saving)
-- Standard Python modules (os, json)
+## Tests
 
-## 👥 Authors
+```bash
+python test_tamagotchi.py
+```
 
-Project completed as part of the Python course - YNOV B2
-
-## 📝 License
-
-Educational Project - YNOV 2025
-
+Ces tests couvrent uniquement la logique pure (modèle + contrôleur), sans dépendance à
+Pygame, pour rester rapides et indépendants de l'affichage.
